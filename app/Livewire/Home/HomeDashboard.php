@@ -64,8 +64,9 @@ class HomeDashboard extends Component
         return Resource::query()
             ->published()
             ->with('category')
-            ->where('created_at', '>=', now()->subHours(48))
-            ->orderByDesc('created_at')
+            ->whereNotNull('published_at')
+            ->where('published_at', '>=', now()->subHours(48))
+            ->orderByDesc('published_at')
             ->limit(1)
             ->first();
     }

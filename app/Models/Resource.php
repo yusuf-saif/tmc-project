@@ -23,9 +23,17 @@ class Resource extends Model
         'external_url',
         'thumbnail_path',
         'status',
+        'published_at',
         'created_by',
         'updated_by',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'published_at' => 'datetime',
+        ];
+    }
 
     protected static function boot(): void
     {
@@ -34,6 +42,12 @@ class Resource extends Model
         static::creating(function (self $resource): void {
             if (blank($resource->slug)) {
                 $resource->slug = static::generateUniqueSlug($resource->title);
+            }
+        });
+
+        static::saving(function (self $resource): void {
+            if ($resource->status === 'published' && $resource->published_at === null) {
+                $resource->published_at = now();
             }
         });
     }
